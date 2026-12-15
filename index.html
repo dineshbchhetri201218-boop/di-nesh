@@ -1,0 +1,377 @@
+<!doctype html>
+<html lang="ja">
+    <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <title>出欠管理ツール 画面変更演習｜完全ローカル版</title>
+        <link rel="stylesheet" href="css/style.css">
+    </head>
+    <body>
+        <h1>出欠管理ツール 画面変更演習</h1>
+        <p>専門学校ニホン国際ITカレッジ<br>HTML・CSS・JavaScript：変更するファイルを見つけ、画面で確認する</p>
+        <small>行番号は配布時のファイルに対応します。編集後はずれるため、検索文字も使ってください。</small>
+        <h2>1．演習の準備と進め方</h2>
+        <ol>
+        <li>index.html をEdgeまたはChromeで開きます。別に、VS Codeの「ファイル → フォルダーを開く」で同じフォルダを開きます。</li>
+        <li>編集前のTOP画面を確認します。左側メニュー、左上の NKI Campus、中央の「今日の出欠管理」を探します。</li>
+        <li>ファイル内の検索は Ctrl＋F、フォルダ全体の検索は Ctrl＋Shift＋F を使います。</li>
+        <li>1項目だけ変更 → Ctrl＋Sで保存 → ブラウザで Ctrl＋R → 結果を確認、を繰り返します。</li>
+        </ol>
+        <aside>実データを使わず、演習用のコピーで作業してください。日本語はUTF-8で保存します。引用符、カンマ、括弧、コロン、セミコロンは半角で入力します。</aside>
+        <h2>2．index.html は入口。画面本体はJSが作る</h2>
+        <p>index.htmlには「ホーム」という文字はありません。空の &lt;div id="app"&gt; に、app.js の render() がHTMLを入れます。その後、home() などが中央の画面を作ります。文字を変えるときは、画面を作るJSも確認する必要があります。</p><pre><code>&lt;!doctype html&gt;
+&lt;html lang="ja"&gt;
+  &lt;head&gt;
+    &lt;meta charset="utf-8"&gt;
+    &lt;meta name="viewport" content="width=device-width,initial-scale=1"&gt;
+    &lt;title&gt;出欠管理・完全ローカル確認版&lt;/title&gt;
+    &lt;link rel="stylesheet" href="style.css"&gt;
+  &lt;/head&gt;
+
+  &lt;body&gt;
+    &lt;div id="app"&gt;&lt;/div&gt;
+    &lt;div id="toast" role="status" aria-live="polite"&gt;&lt;/div&gt;
+
+    &lt;script src="core.js" defer&gt;&lt;/script&gt;
+    &lt;script src="local-files.js" defer&gt;&lt;/script&gt;
+    &lt;script src="local-data.js" defer&gt;&lt;/script&gt;
+    &lt;script src="checklist.js" defer&gt;&lt;/script&gt;
+    &lt;script src="app.js" defer&gt;&lt;/script&gt;
+  &lt;/body&gt;
+&lt;/html&gt;
+</code></pre><table>
+        <thead>
+        <tr>
+        <th>ファイル</th>
+        <th>主な役割／今回の使い方</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr>
+        <td>index.html</td>
+        <td>CSS・JSを読み込む入口。ブラウザのタブ名は &lt;title&gt; で変更。</td>
+        </tr>
+        <tr>
+        <td>style.css</td>
+        <td>画面全体の色・文字サイズ・余白・配置。今回の見た目変更の中心。</td>
+        </tr>
+        <tr>
+        <td>app.js</td>
+        <td>左メニュー、ヘッダー、ホーム、出欠入力などのHTML生成と操作。表示文字変更の中心。</td>
+        </tr>
+        <tr>
+        <td>checklist.js</td>
+        <td>「要件の確認リスト」の項目と画面。checklist() は88行目から。</td>
+        </tr>
+        <tr>
+        <td>core.js</td>
+        <td>出欠区分の確認や集計などの共通処理。今回の文字・色変更では編集不要。</td>
+        </tr>
+        <tr>
+        <td>local-data.js</td>
+        <td>ブラウザ内のデータ保存、初期データ、各操作の処理。画面の学校名 D.school の初期値もここ。</td>
+        </tr>
+        <tr>
+        <td>local-files.js</td>
+        <td>CSV・XLSX読込処理。今回の表示変更では編集不要。</td>
+        </tr>
+        <tr>
+        <td>print-a4-landscape.css など</td>
+        <td>印刷用の用紙設定。index.htmlから直接は読み込まれていません。通常画面の左メニュー変更には使いません。</td>
+        </tr>
+        </tbody>
+        </table>
+        <h2>3．最初に見る場所の一覧</h2>
+        <table>
+        <thead>
+        <tr>
+        <th>変更したいもの</th>
+        <th>ファイル・行の目安</th>
+        <th>検索する文字／セレクター</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr>
+        <td>左側の「ホーム」などの文字</td>
+        <td>app.js 76～85行</td>
+        <td>const nav =</td>
+        </tr>
+        <tr>
+        <td>左上の NKI Campus と小さい英文字</td>
+        <td>app.js 89行／style.css 121行・129行</td>
+        <td>.brand ／ .brand small</td>
+        </tr>
+        <tr>
+        <td>左側全体の背景色</td>
+        <td>style.css 1～8行・110行</td>
+        <td>--nav ／ aside</td>
+        </tr>
+        <tr>
+        <td>通常時のメニュー文字色・サイズ</td>
+        <td>style.css 143～149行</td>
+        <td>.nav button</td>
+        </tr>
+        <tr>
+        <td>選択中の背景・文字色・左の線</td>
+        <td>style.css 151～156行</td>
+        <td>.nav button.active</td>
+        </tr>
+        <tr>
+        <td>左メニューの横幅</td>
+        <td>style.css 104～108行</td>
+        <td>.shell ／ grid-template-columns</td>
+        </tr>
+        <tr>
+        <td>中央の「今日の出欠管理」</td>
+        <td>app.js 179行からの home()</td>
+        <td>今日の出欠管理</td>
+        </tr>
+        <tr>
+        <td>大見出しの文字サイズ</td>
+        <td>style.css 90～94行</td>
+        <td>h1</td>
+        </tr>
+        <tr>
+        <td>ページ全体の基本文字サイズ</td>
+        <td>style.css 14～19行</td>
+        <td>body ／ font: 14px/1.7</td>
+        </tr>
+        <tr>
+        <td>ブラウザのタブ名</td>
+        <td>index.html 6行</td>
+        <td>&lt;title&gt;</td>
+        </tr>
+        </tbody>
+        </table>
+        <h2>4．演習A：「ホーム」を「TOP画面」にする</h2>
+        <ol>
+        <li>app.js を開き、Ctrl＋Fで <code>const nav =</code> を検索します。</li>
+        <li>次の行を探します。</li>
+        </ol><pre><code>['home', 'ホーム'],</code></pre><p>右側の表示文字だけを書き換えます。</p><pre><code>['home', 'TOP画面'],</code></pre><ol start="3">
+        <li>保存し、index.htmlのブラウザ画面を再読み込みします。</li>
+        <li>左側が「TOP画面」になり、クリックすると中央にホーム画面が表示されることを確認します。</li>
+        </ol>
+        <aside>
+        <strong>home は変更しません。</strong> 左側の 'home' は画面を選ぶための内部キーです。右側の 'ホーム' が表示する文字です。引用符とカンマも残します。この変更では中央の「今日の出欠管理」は変わりません。</aside>
+        <p>同じ方法で「カレンダー・授業」を「授業カレンダー」にできます。並び順は nav の配列の順です。ただし利用者の役割により一部メニューは非表示になります。</p>
+        <h2>5．演習B：メニューの文字色と大きさを変える</h2>
+        <p>style.css を開き、<code>.nav button {</code> を検索します。配布時には次の指定があります。</p><pre><code>.nav button {
+    text-align: left;
+    border: 0;
+    background: transparent;
+    color: #c7dae1;
+    padding: 12px 15px
+}</code></pre><p>ブロック全体を次の内容に置き換えます。文字を薄い黄色、18pxにします。</p><pre><code>.nav button {
+    text-align: left;
+    border: 0;
+    background: transparent;
+    color: #ffe082;
+    font-size: 18px;
+    padding: 12px 15px;
+}</code></pre><ol>
+        <li>保存 → 再読み込みします。</li>
+        <li>選択していないメニューの文字が黄色になり、文字が大きくなることを確認します。</li>
+        <li>別のメニューをクリックします。選択が外れた項目が黄色になることを確認します。</li>
+        </ol>
+        <p>もともとここには font-size がなく、基本の14pxを受け継いでいます。メニューだけ大きくしたいので、このブロックに追加します。<strong>選択中の文字は .nav button.active の color: white により白色のままです。</strong>
+        </p>
+        <h2>6．演習C：選択中のメニューを変える</h2>
+        <p>同じ style.css の <code>.nav button.active</code> を探し、次のようにします。</p><pre><code>.nav button.active {
+    background: #7b3f00;
+    color: #ffffff;
+    border-left: 3px solid #ffd54f;
+    border-radius: 5px;
+}</code></pre><table>
+        <thead>
+        <tr>
+        <th>指定</th>
+        <th>意味</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr>
+        <td>background</td>
+        <td>選択中ボタンの背景。例では茶色。</td>
+        </tr>
+        <tr>
+        <td>color</td>
+        <td>選択中の文字色。例では白。</td>
+        </tr>
+        <tr>
+        <td>border-left</td>
+        <td>左の線の太さ・種類・色。例では3pxの黄色い実線。</td>
+        </tr>
+        <tr>
+        <td>border-radius</td>
+        <td>角の丸み。例では5px。</td>
+        </tr>
+        </tbody>
+        </table>
+        <p>保存して再読み込みし、ホーム、カレンダーなどを順にクリックします。茶色の背景と黄色い左線が、選択した項目へ移ることを確認します。</p>
+        <h3>ホームだけを変更したい場合</h3>
+        <p>全メニューが対象の .nav button と異なり、data-navで項目を指定できます。次のコードを style.css の一番最後に追加すると、ホームだけ太字になります。表示文字をTOP画面に変えても内部キーは home のままです。</p><pre><code>.nav button[data-nav="home"] {
+    font-weight: bold;
+}</code></pre><h2>7．演習D：左側の背景・幅、中央の見出しを変える</h2>
+        <h3>D-1 左側全体の背景</h3>
+        <p>style.css の先頭の :root にある <code>--nav: #102f3e</code> を <code>--nav: #183d2d;</code> に変えます。aside が background: var(--nav) で参照しているため、左側全体が深い緑になります。選択中ボタンの背景は演習Cの指定が使われます。</p>
+        <h3>D-2 左側の横幅</h3>
+        <p>style.css の .shell にある次の指定を変更します。</p><pre><code>/* 変更前 */
+grid-template-columns: 230px 1fr;
+/* 変更後 */
+grid-template-columns: 260px 1fr;</code></pre><p>最初の260pxが左側、1frが残りの領域です。ウィンドウ幅を広げて確認します。幅650px以下では別のCSSが働き、メニューが横並びになるため、同じ見え方にはなりません。</p>
+        <h3>D-3 中央の見出し</h3>
+        <p>app.js の <code>function home()</code> 内で「今日の出欠管理」を「出欠管理ダッシュボード」に変更します。次にstyle.cssの h1 の font-size: 26px を 30px に変更します。</p>
+        <aside>h1 の変更は他の画面の大見出しにも影響します。また幅650px以下では後半の @media 内の h1 { font-size: 22px } が優先されます。ホームだけ変える演習と、全体に影響する演習の違いを確認しましょう。</aside>
+        <h2>8．自分で変更箇所を探す方法</h2>
+        <ol>
+        <li>画面の文字をCtrl＋Shift＋Fで検索します。「今日の出欠管理」なら app.js が見つかります。</li>
+        <li>見た目を調べるときはブラウザで対象を右クリックし、「検証」を選びます。出なければF12を押し、左上の要素選択ボタンを使って対象をクリックします。</li>
+        <li>要素に付いた class を見ます。メニューなら class="active" を持つbuttonが nav class="nav" の中にあります。</li>
+        <li>Styles（スタイル）で .nav button や .nav button.active と、右側の style.css の行番号を確認します。Computed（計算済み）では最終的な色やサイズを確認できます。</li>
+        <li>開発者ツールで色を仮変更して試し、決まった値をVS Code側の style.css に書いて保存します。</li>
+        </ol>
+        <aside>開発者ツールでの編集だけでは元ファイルは保存されません。再読み込みすると元に戻ります。表示文字の変更も、Elements上の編集だけで終わらせず app.js に反映してください。</aside>
+        <h2>9．うまく変わらないとき</h2>
+        <table>
+        <thead>
+        <tr>
+        <th>症状</th>
+        <th>確認すること</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr>
+        <td>変化がない</td>
+        <td>Ctrl＋Sで保存したか。開いたindex.htmlと編集したファイルが同じフォルダか。Ctrl＋Shift＋Rで再読み込みする。</td>
+        </tr>
+        <tr>
+        <td>画面が真っ白</td>
+        <td>app.jsの引用符・カンマ・括弧を元と比較。F12のConsoleに出た最初の赤いエラーと行番号を確認する。</td>
+        </tr>
+        <tr>
+        <td>一部の文字色だけ変わらない</td>
+        <td>選択中は .nav button.active のcolorが優先される。通常時・選択中を分けて確認する。</td>
+        </tr>
+        <tr>
+        <td>マウスを乗せても背景が変わらない</td>
+        <td>共通の button:hover より .nav button の背景指定が優先される。必要なら .nav button:hover を追加する。選択中を維持する場合は .nav button:not(.active):hover を使う。</td>
+        </tr>
+        <tr>
+        <td>狭い画面で配置や見出しサイズが違う</td>
+        <td>style.css の @media(max-width:650px) を確認する。</td>
+        </tr>
+        <tr>
+        <td>メニューが見当たらない</td>
+        <td>利用者が管理者か確認する。app.js の .filter() に役割別の表示条件がある。</td>
+        </tr>
+        <tr>
+        <td>学校名の初期値を変えても反映されない</td>
+        <td>local-data.js の初期値より保存済みデータが使われる場合がある。今回の演習では学校名や保存データは変更しない。</td>
+        </tr>
+        </tbody>
+        </table>
+        <h2>10．提出課題と確認表</h2>
+        <p>以下の5項目を満たすように変更してください。演習A～Dを行った状態から進めて構いません。</p>
+        <table>
+        <thead>
+        <tr>
+        <th>課題</th>
+        <th>完成条件</th>
+        <th>確認</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr>
+        <td>① 文字</td>
+        <td>ホーム → TOP画面、カレンダー・授業 → 授業カレンダー</td>
+        <td>□</td>
+        </tr>
+        <tr>
+        <td>② 通常メニュー</td>
+        <td>文字色 #ffe082、サイズ18px</td>
+        <td>□</td>
+        </tr>
+        <tr>
+        <td>③ 選択中</td>
+        <td>背景 #7b3f00、文字は白、左線 #ffd54f</td>
+        <td>□</td>
+        </tr>
+        <tr>
+        <td>④ 左側</td>
+        <td>全体の背景 #183d2d、横幅260px（広い画面）</td>
+        <td>□</td>
+        </tr>
+        <tr>
+        <td>⑤ 中央の見出し</td>
+        <td>出欠管理ダッシュボード、サイズ30px（広い画面）</td>
+        <td>□</td>
+        </tr>
+        </tbody>
+        </table>
+        <p>提出物：編集したフォルダ全体のZIP、変更後の画面画像、次の変更記録。ファイル名は「学籍番号_氏名_画面変更演習.zip」とします。</p>
+        <table>
+        <thead>
+        <tr>
+        <th>変更したファイル</th>
+        <th>検索した文字／セレクター</th>
+        <th>変更前 → 変更後</th>
+        <th>確認した結果</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr>
+        <td>app.js</td>
+        <td>例：const nav</td>
+        <td>ホーム → TOP画面</td>
+        <td>左メニューと画面切替を確認</td>
+        </tr>
+        <tr>
+        <td>
+        </td>
+        <td>
+        </td>
+        <td>
+        </td>
+        <td>
+        </td>
+        </tr>
+        <tr>
+        <td>
+        </td>
+        <td>
+        </td>
+        <td>
+        </td>
+        <td>
+        </td>
+        </tr>
+        <tr>
+        <td>
+        </td>
+        <td>
+        </td>
+        <td>
+        </td>
+        <td>
+        </td>
+        </tr>
+        </tbody>
+        </table>
+        <h3>振り返り</h3>
+        <ol>
+        <li>index.htmlに「ホーム」が見つからないのはなぜですか。</li>
+        <li>'home' と 'ホーム' は、それぞれ何に使われていますか。</li>
+        <li>.nav button の文字色を変えても、選択中が白色のままなのはなぜですか。</li>
+        <li>body の文字サイズと .nav button の文字サイズでは、影響する範囲がどう違いますか。</li>
+        </ol>
+        <div class="answer">
+        <h3>教員用：解答例と指導の要点</h3>
+        <p>① app.js がHTMLを生成して #app に入れるため。② home は画面切替用キー、ホームは表示ラベル。③ より詳細な .nav button.active に color: white があるため。④ body は受け継ぐ要素全体に影響し、.nav button はメニューのボタンを指定する。ただし各要素の個別指定があればそちらが使われる。</p>
+        <p>評価：指定どおりの表示40点／内部キーを保ち画面切替できる20点／変更箇所と影響範囲を説明できる20点／変更記録と確認結果20点。文字だけの変更と見た目だけの変更を順に行わせ、1回ごとの保存と確認を徹底します。</p>
+        <p>学生に解答を配布しない場合、この「教員用」部分を削除したコピーを配布してください。</p>
+        </div>
+        <p>
+        <small>Created by Yoshihiro Shimizu<br>この資料はインターネット接続なしでブラウザから開いて読めます。Ctrl＋Pで印刷、またはPDFとして保存できます。</small>
+        </p>
+    </body>
+</html>

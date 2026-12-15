@@ -1,0 +1,105 @@
+/* 画面と印刷のスタイル。外部フォントは使用しません。 */
+body{
+    font-family:Meiryo,'Yu Gothic',sans-serif;
+    color:#203647;
+    line-height:1.85;
+    max-width:980px;
+    margin:36px auto;
+    padding:0 24px}
+    h1{
+        font-size:28px}
+        h2{
+            margin-top:42px;
+            color:#075e68}
+            h3{
+                margin-top:28px}
+                p,li{
+                    font-size:15px}
+                    pre{
+                        white-space:pre-wrap;
+                        overflow-wrap:anywhere;
+                        background:#f0f5f7;
+                        padding:16px;
+                        border-radius:6px;
+                        font:14px/1.7 Consolas,monospace}
+                        table{
+                            border-collapse:collapse;
+                            width:100%;
+                            font-size:14px}
+                            th,td{
+                                border:1px solid #b8cbd1;
+                                padding:9px;
+                                text-align:left;
+                                vertical-align:top}
+                                th{
+                                    background:#e9f2f4}
+                                    aside{
+                                        padding:14px;
+                                        background:#fff4da}
+                                        small{
+                                            color:#526773}
+                                            .answer{
+                                                background:#eef6ef;
+                                                padding:18px}
+                                                a{
+                                                    color:#075e68}
+                                                    @media print{
+                                                        @page{
+                                                            size:A4;
+                                                            margin:16mm}
+                                                            body{
+                                                                margin:0;
+                                                                padding:0;
+                                                                max-width:none}
+                                                                h2,h3{
+                                                                    break-after:avoid}
+                                                                    pre,tr,aside{
+                                                                        break-inside:avoid}
+                                                                        p,li{
+                                                                            font-size:10pt}
+                                                                            pre,table{
+                                                                                font-size:9pt}
+                                                                                .newpage{
+                                                                                    break-before:page}
+                                                                                }
+
+/* 画面表示だけを、ウィンドウ幅に合わせて広げます。 */
+@media screen {
+    body {
+        max-width: none;
+        margin: clamp(16px, 3vw, 36px) auto;
+        padding: 0 clamp(12px, 3vw, 48px);
+        font-size: 18px;
+        overflow-wrap: anywhere;
+    }
+
+    h1 {
+        font-size: clamp(26px, 3vw, 36px);
+        line-height: 1.35;
+    }
+
+    p,
+    li {
+        font-size: inherit;
+    }
+
+    pre,
+    table {
+        font-size: 16px;
+    }
+}
+
+@media screen and (max-width: 650px) {
+    body {
+        font-size: 16px;
+    }
+
+    pre {
+        padding: 12px;
+    }
+
+    th,
+    td {
+        padding: 6px;
+    }
+}
